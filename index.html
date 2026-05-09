@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>StudyFlow AI Planner</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="page-shell">
+    <header class="hero">
+      <div class="hero-copy">
+        <p class="eyebrow">Advanced browser-based study system</p>
+        <h1>StudyFlow turns exam pressure into a guided routine.</h1>
+        <p class="hero-text">
+          Plan subjects at the topic level, rebalance missed work, track streaks, generate reports, and keep students moving with reminders and focus sessions.
+        </p>
+        <div class="hero-actions">
+          <button class="primary-button" type="button" data-scroll-target="#planner">Create My Plan</button>
+          <button class="ghost-button" type="button" id="load-demo">Load Demo Data</button>
+        </div>
+        <ul class="hero-points">
+          <li>Static-host friendly</li>
+          <li>Multi-student ready</li>
+          <li>No paid backend required</li>
+        </ul>
+      </div>
+      <div class="hero-card">
+        <div class="hero-metric">
+          <span class="metric-label">Planning depth</span>
+          <strong>Topic-aware schedules with milestones, presets, and recovery logic</strong>
+        </div>
+        <div class="hero-metric">
+          <span class="metric-label">Student support</span>
+          <strong>Reminders, streak tracking, revision prompts, and a built-in focus timer</strong>
+        </div>
+        <div class="hero-metric">
+          <span class="metric-label">Tutor workflow</span>
+          <strong>Saved student profiles, analytics, exports, and parent-ready reports</strong>
+        </div>
+      </div>
+    </header>
+
+    <main class="layout">
+      <section class="panel planner-panel" id="planner">
+        <div class="section-heading">
+          <p class="eyebrow">Planner Setup</p>
+          <h2>Student Inputs</h2>
+        </div>
+
+        <form id="planner-form">
+          <div class="grid three-up">
+            <label>
+              <span>Student name</span>
+              <input id="student-name" name="studentName" type="text" placeholder="Aisha">
+            </label>
+            <label>
+              <span>Email address</span>
+              <input id="student-email" name="studentEmail" type="email" placeholder="student@example.com">
+            </label>
+            <label>
+              <span>Goal</span>
+              <input id="goal-title" name="goalTitle" type="text" placeholder="Final exam preparation">
+            </label>
+            <label>
+              <span>Study mode preset</span>
+              <select id="study-mode" name="studyMode">
+                <option value="custom">Custom</option>
+                <option value="board-exams">Board Exams</option>
+                <option value="jee">JEE</option>
+                <option value="neet">NEET</option>
+                <option value="upsc">UPSC</option>
+                <option value="language">Language Learning</option>
+                <option value="semester">Semester Prep</option>
+              </select>
+            </label>
+            <label>
+              <span>Start date</span>
+              <input id="start-date" name="startDate" type="date">
+            </label>
+            <label>
+              <span>Exam date</span>
+              <input id="exam-date" name="examDate" type="date" required>
+            </label>
+            <label>
+              <span>Weekday study hours</span>
+              <input id="weekday-hours" name="weekdayHours" type="number" min="1" max="12" step="0.5" value="3" required>
+            </label>
+            <label>
+              <span>Weekend study hours</span>
+              <input id="weekend-hours" name="weekendHours" type="number" min="1" max="14" step="0.5" value="5" required>
+            </label>
+            <label>
+              <span>Session length (minutes)</span>
+              <input id="session-length" name="sessionLength" type="number" min="20" max="180" step="5" value="50" required>
+            </label>
+            <label>
+              <span>Preferred rest day</span>
+              <select id="rest-day" name="restDay">
+                <option value="0">Sunday</option>
+                <option value="1">Monday</option>
+                <option value="2">Tuesday</option>
+                <option value="3">Wednesday</option>
+                <option value="4">Thursday</option>
+                <option value="5">Friday</option>
+                <option value="6">Saturday</option>
+              </select>
+            </label>
+            <label>
+              <span>Reminder time</span>
+              <input id="reminder-time" name="reminderTime" type="time" value="18:00">
+            </label>
+            <label>
+              <span>Daily motivation target</span>
+              <input id="daily-target" name="dailyTarget" type="number" min="1" max="20" value="3">
+            </label>
+          </div>
+
+          <div class="subpanel">
+            <div class="subjects-header">
+              <div>
+                <p class="eyebrow">Subjects</p>
+                <h3>Topic-Level Planning</h3>
+              </div>
+              <button class="secondary-button" type="button" id="add-subject">Add Subject</button>
+            </div>
+            <div id="subjects-list" class="subjects-list"></div>
+          </div>
+
+          <div class="subpanel">
+            <div class="subjects-header">
+              <div>
+                <p class="eyebrow">Milestones</p>
+                <h3>Checkpoint Targets</h3>
+              </div>
+              <button class="secondary-button" type="button" id="add-milestone">Add Milestone</button>
+            </div>
+            <div id="milestones-list" class="milestones-list"></div>
+          </div>
+
+          <div class="form-actions">
+            <button class="primary-button" type="submit">Generate Study Plan</button>
+            <button class="ghost-button" type="button" id="reset-form">Reset</button>
+          </div>
+        </form>
+      </section>
+
+      <section class="panel output-panel">
+        <div class="section-heading">
+          <p class="eyebrow">Generated Plan</p>
+          <h2>Actionable Schedule</h2>
+        </div>
+
+        <div class="profile-toolbar">
+          <select id="profile-select" aria-label="Saved profiles">
+            <option value="">Saved profiles</option>
+          </select>
+          <button class="secondary-button" type="button" id="save-profile">Save Profile</button>
+          <button class="secondary-button" type="button" id="load-profile">Load Profile</button>
+          <button class="ghost-button" type="button" id="delete-profile">Delete Profile</button>
+        </div>
+
+        <div class="summary-grid">
+          <article class="summary-card">
+            <span class="summary-label">Days Left</span>
+            <strong id="days-left">0</strong>
+          </article>
+          <article class="summary-card">
+            <span class="summary-label">Planned Sessions</span>
+            <strong id="planned-sessions">0</strong>
+          </article>
+          <article class="summary-card">
+            <span class="summary-label">Top Priority</span>
+            <strong id="top-priority">-</strong>
+          </article>
+          <article class="summary-card">
+            <span class="summary-label">Completed Sessions</span>
+            <strong id="completed-sessions">0</strong>
+          </article>
+        </div>
+
+        <div class="summary-grid">
+          <article class="summary-card">
+            <span class="summary-label">Current Streak</span>
+            <strong id="current-streak">0 days</strong>
+          </article>
+          <article class="summary-card">
+            <span class="summary-label">Completion Rate</span>
+            <strong id="completion-rate">0%</strong>
+          </article>
+          <article class="summary-card">
+            <span class="summary-label">Next Milestone</span>
+            <strong id="next-milestone">-</strong>
+          </article>
+          <article class="summary-card">
+            <span class="summary-label">Daily Target</span>
+            <strong id="daily-target-status">0/0</strong>
+          </article>
+        </div>
+
+        <article class="insight-card" id="insight-card">
+          <h3>Planner insight</h3>
+          <p id="insight-text">Fill in the form to generate a personalized study roadmap.</p>
+          <div class="progress-bar">
+            <div class="progress-fill" id="progress-fill"></div>
+          </div>
+          <p class="progress-label" id="progress-label">0% complete</p>
+        </article>
+
+        <div class="toolbar">
+          <button class="secondary-button" type="button" id="save-plan">Save Plan</button>
+          <button class="secondary-button" type="button" id="export-plan">Export JSON</button>
+          <button class="secondary-button" type="button" id="export-csv">Export CSV</button>
+          <button class="secondary-button" type="button" id="email-plan">Email Plan</button>
+          <button class="secondary-button" type="button" id="enable-reminders">Enable Browser Reminder</button>
+          <button class="secondary-button" type="button" id="reschedule-plan">Smart Reschedule</button>
+          <button class="secondary-button" type="button" id="export-report">Tutor Report</button>
+          <button class="secondary-button" type="button" id="print-plan">Print</button>
+        </div>
+
+        <div class="view-switcher">
+          <button class="chip-button active" type="button" data-view="schedule">Schedule</button>
+          <button class="chip-button" type="button" data-view="calendar">Calendar</button>
+          <button class="chip-button" type="button" data-view="analytics">Analytics</button>
+          <button class="chip-button" type="button" data-view="revision">Revision</button>
+        </div>
+
+        <section class="view-panel active" id="schedule-view">
+          <div class="schedule-list" id="schedule-list">
+            <article class="empty-state">
+              <h3>No plan yet</h3>
+              <p>Your generated schedule will appear here with daily sessions, review blocks, and recovery days.</p>
+            </article>
+          </div>
+        </section>
+
+        <section class="view-panel" id="calendar-view">
+          <div class="calendar-grid" id="calendar-grid">
+            <article class="empty-state">
+              <h3>No calendar yet</h3>
+              <p>Generate a plan to see a month-style overview of study load and milestones.</p>
+            </article>
+          </div>
+        </section>
+
+        <section class="view-panel" id="analytics-view">
+          <div class="analytics-grid" id="analytics-grid">
+            <article class="empty-state">
+              <h3>No analytics yet</h3>
+              <p>Generate a plan to view subject distribution, milestone health, and workload signals.</p>
+            </article>
+          </div>
+        </section>
+
+        <section class="view-panel" id="revision-view">
+          <div class="revision-grid">
+            <article class="subpanel">
+              <div class="subjects-header">
+                <div>
+                  <p class="eyebrow">Revision Prompts</p>
+                  <h3>Self-Test Mode</h3>
+                </div>
+                <button class="secondary-button" type="button" id="generate-quiz">Generate Prompts</button>
+              </div>
+              <div class="quiz-list" id="quiz-list">
+                <article class="empty-state">
+                  <h3>No prompts yet</h3>
+                  <p>Create a plan first, then generate quick recall prompts from your topics.</p>
+                </article>
+              </div>
+            </article>
+
+            <article class="subpanel">
+              <div class="subjects-header">
+                <div>
+                  <p class="eyebrow">Focus Mode</p>
+                  <h3>Pomodoro Timer</h3>
+                </div>
+              </div>
+              <div class="timer-card">
+                <div class="timer-display" id="timer-display">25:00</div>
+                <p id="timer-status">Ready for a focus session.</p>
+                <div class="timer-controls">
+                  <button class="secondary-button" type="button" id="start-timer">Start</button>
+                  <button class="secondary-button" type="button" id="pause-timer">Pause</button>
+                  <button class="ghost-button" type="button" id="reset-timer">Reset</button>
+                </div>
+              </div>
+            </article>
+          </div>
+        </section>
+      </section>
+    </main>
+
+    <section class="panel footer-panel">
+      <div class="section-heading">
+        <p class="eyebrow">Sell This MVP</p>
+        <h2>How to package it</h2>
+      </div>
+      <div class="sell-grid">
+        <article>
+          <h3>Tutor workspace</h3>
+          <p>Store multiple learners, plan personalized schedules, and export progress reports for parents or coaching clients.</p>
+        </article>
+        <article>
+          <h3>Exam prep niche</h3>
+          <p>Offer preset versions for JEE, NEET, UPSC, semester prep, or language study with tuned planning defaults.</p>
+        </article>
+        <article>
+          <h3>Premium upgrade path</h3>
+          <p>Charge for hosted backups, real email automation, shared tutor dashboards, or collaboration features later.</p>
+        </article>
+      </div>
+    </section>
+  </div>
+
+  <template id="subject-template">
+    <article class="subject-card">
+      <div class="subject-grid">
+        <label>
+          <span>Subject</span>
+          <input type="text" name="subjectName" placeholder="Mathematics" required>
+        </label>
+        <label>
+          <span>Current confidence</span>
+          <select name="confidence">
+            <option value="1">Very low</option>
+            <option value="2">Low</option>
+            <option value="3" selected>Moderate</option>
+            <option value="4">Good</option>
+            <option value="5">Strong</option>
+          </select>
+        </label>
+        <label>
+          <span>Priority</span>
+          <select name="priority">
+            <option value="1">Low</option>
+            <option value="2">Medium</option>
+            <option value="3" selected>High</option>
+            <option value="4">Very high</option>
+          </select>
+        </label>
+        <label>
+          <span>Difficulty</span>
+          <select name="difficulty">
+            <option value="1">Easy</option>
+            <option value="2">Moderate</option>
+            <option value="3" selected>Hard</option>
+            <option value="4">Very hard</option>
+          </select>
+        </label>
+      </div>
+      <div class="grid two-up">
+        <label>
+          <span>Topics remaining</span>
+          <input type="number" name="topicsRemaining" min="1" max="50" value="6" required>
+        </label>
+        <label>
+          <span>Resources</span>
+          <input type="text" name="resources" placeholder="Book 1, YouTube playlist, worksheet">
+        </label>
+      </div>
+      <label>
+        <span>Topics list</span>
+        <textarea name="topicList" rows="3" placeholder="Algebra, Trigonometry, Calculus"></textarea>
+      </label>
+      <label>
+        <span>Notes</span>
+        <input type="text" name="notes" placeholder="Focus on weak chapters and timed practice.">
+      </label>
+      <button class="text-button remove-subject" type="button">Remove</button>
+    </article>
+  </template>
+
+  <template id="milestone-template">
+    <article class="milestone-card">
+      <div class="grid two-up">
+        <label>
+          <span>Milestone title</span>
+          <input type="text" name="milestoneTitle" placeholder="Finish algebra revision">
+        </label>
+        <label>
+          <span>Target date</span>
+          <input type="date" name="milestoneDate">
+        </label>
+      </div>
+      <button class="text-button remove-milestone" type="button">Remove</button>
+    </article>
+  </template>
+
+  <script src="app.js"></script>
+</body>
+</html>
